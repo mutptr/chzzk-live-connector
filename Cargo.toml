@@ -11,7 +11,13 @@ dashmap = "6.2.1"
 hex = "0.4.3"
 http = "1.4.2"
 rand = "0.10.1"
-reqwest = { version = "0.13.4", features = ["gzip", "brotli", "zstd", "deflate", "stream"] }
+reqwest = { version = "0.13.4", features = [
+    "gzip",
+    "brotli",
+    "zstd",
+    "deflate",
+    "stream",
+] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
 serde_urlencoded = "0.7.1"
