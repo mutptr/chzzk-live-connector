@@ -10,6 +10,7 @@ pub const FALLBACK_CDN_URLS: &[&str] = &[
     "https://livecloud.akamaized.net",
     "https://livecloud.pstatic.net",
     "https://ex-nlive-streaming.navercdn.com",
+    "https://nvelop-livecloud.pstatic.net",
 ];
 
 pub const MAX_CDN_CACHE: usize = 256;
