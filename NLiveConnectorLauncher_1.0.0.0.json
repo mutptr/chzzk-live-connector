@@ -1,0 +1,11 @@
+{
+    "name" : "nliveconnector_1.0.0.0",
+    "description" : "NLiveConnector Chrome Native Messaging API Host",
+    "path" : "NLiveConnectorLauncher.exe",
+    "type" : "stdio",
+    "allowed_origins" : [
+        "chrome-extension://ooadnieabchijkibjpeieeliohjidnjj/",
+        "chrome-extension://jielicmbabjkjaeffodlffnaiiflnphp/",
+        "chrome-extension://jedbgfnhnpbfcbplibkacnmiafbojobk/"
+    ]
+}
