@@ -7,7 +7,7 @@ pub async fn run() {
     let mut stdin = tokio::io::stdin();
     let mut stdout = tokio::io::stdout();
 
-    tracing::debug!("native messaging 연결");
+    tracing::debug!("native connected");
 
     loop {
         let mut len_buf = [0u8; 4];
@@ -33,22 +33,24 @@ pub async fn run() {
         }
     }
 
-    tracing::debug!("native messaging 종료");
+    tracing::debug!("native disconnected");
 }
 
 fn handle_message(bytes: &[u8]) -> Value {
     let req: Value = serde_json::from_slice(bytes).unwrap_or(Value::Null);
-    tracing::debug!("native recv: {req}");
 
     let param = req.get("param");
-    let Some(cmd) = param.and_then(|p| p.get("cmd")).and_then(Value::as_str) else {
-        return json!({});
-    };
-
     let tab_id = param
         .and_then(|p| p.get("tabId"))
         .cloned()
         .unwrap_or(Value::Null);
+
+    let _span = tracing::info_span!("msg", tab_id = %tab_id).entered();
+    tracing::debug!("native recv: {req}");
+
+    let Some(cmd) = param.and_then(|p| p.get("cmd")).and_then(Value::as_str) else {
+        return json!({});
+    };
 
     match process_message(cmd) {
         Some(res) => json!({

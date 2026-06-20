@@ -54,7 +54,7 @@ async fn auth_handler(State(state): State<PlugoutState>) -> Json<ResponseBody> {
     let tab_id = SessionManager::create_tab_id();
     state.session_manager.create_session(tab_id.clone());
 
-    tracing::info!(tab_id, "새 탭 생성");
+    tracing::info!(tab_id, "new tab");
 
     Json(ResponseBody {
         param: None,
@@ -71,7 +71,7 @@ async fn reconnect_handler(
     let tab_id = payload.tab_id;
     state.session_manager.create_session(tab_id.clone());
 
-    tracing::info!(tab_id, "재연결");
+    tracing::info!(tab_id, "reconnect");
 
     Json(ResponseBody {
         param: None,
@@ -86,7 +86,7 @@ async fn ping_handler(
     Json(payload): Json<RequestBody>,
 ) -> Result<Json<ResponseBody>, StatusCode> {
     let Some(mut queue) = state.session_manager.get_session_mut(&payload.tab_id) else {
-        tracing::warn!("존재하지 않는 탭");
+        tracing::warn!("unknown tab");
         return Err(StatusCode::BAD_REQUEST);
     };
 
@@ -117,7 +117,7 @@ async fn msg_handler(
     Json(payload): Json<RequestBody>,
 ) -> Result<Json<ResponseBody>, StatusCode> {
     let Some(_) = state.session_manager.get_session_mut(&payload.tab_id) else {
-        tracing::warn!("존재하지 않는 탭 id");
+        tracing::warn!("unknown tab id");
         return Err(StatusCode::BAD_REQUEST);
     };
 
@@ -129,7 +129,7 @@ async fn msg_handler(
             .session_manager
             .push_message(&payload.tab_id, param.cmd)
         {
-            tracing::warn!("메시지 추가 실패");
+            tracing::warn!("enqueue failed");
         }
     } else {
         tracing::warn!("cmd is null");
@@ -150,7 +150,7 @@ pub(crate) fn process_message(msg: &str) -> Option<ResponseParam> {
         "getLiveConnectorStatus" => ("getLiveConnectorStatus", "2"),
         "getHlsPort" => ("getHlsPort", crate::config::HLS_PORT),
         _ => {
-            tracing::warn!("알 수 없는 메시지: {}", msg);
+            tracing::warn!("unknown message: {}", msg);
             return None;
         }
     };

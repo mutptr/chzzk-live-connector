@@ -142,7 +142,7 @@ async fn resolve_cdn_url(
         .map_err(|_| HlsError::BadCdnUrl)?;
 
     let url = String::from_utf8_lossy(&decoded);
-    tracing::debug!("cdn_url 해석: {url}");
+    tracing::debug!("resolve cdn_url: {url}");
 
     let parsed = url.parse::<reqwest::Url>().map_err(|_| HlsError::BadCdnUrl)?;
     let base = format!("{}://{}", parsed.scheme(), parsed.host_str().unwrap_or(""));

@@ -23,8 +23,8 @@ if ($Uninstall) {
 }
 
 $ExePath = @(
-    "$PSScriptRoot\target\release\chzzk-live-connector.exe",
-    "$PSScriptRoot\target\debug\chzzk-live-connector.exe"
+    "$PSScriptRoot\target\debug\chzzk-live-connector.exe",
+    "$PSScriptRoot\target\release\chzzk-live-connector.exe"
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
 if (-not $ExePath) { Write-Error "exe 없음. 먼저 cargo build."; return }

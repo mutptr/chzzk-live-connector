@@ -3,15 +3,15 @@ use http::StatusCode;
 
 #[derive(thiserror::Error, Debug)]
 pub enum HlsError {
-    #[error("잘못된 경로")]
+    #[error("bad path")]
     BadPath,
-    #[error("cdn_url 디코드 실패")]
+    #[error("cdn_url decode failed")]
     BadCdnUrl,
-    #[error("upstream 요청 실패: {0}")]
+    #[error("upstream request failed: {0}")]
     Upstream(#[from] reqwest::Error),
-    #[error("upstream 비정상 응답: {0}")]
+    #[error("upstream bad status: {0}")]
     UpstreamStatus(StatusCode),
-    #[error("fallback 해석 실패")]
+    #[error("fallback failed")]
     FallbackFailed,
 }
 

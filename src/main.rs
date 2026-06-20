@@ -36,8 +36,12 @@ fn init_logging() {
         .with_ansi(false)
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-                tracing_subscriber::EnvFilter::from_default_env()
-                    .add_directive(tracing::Level::INFO.into())
+                let directives = if cfg!(debug_assertions) {
+                    concat!("info,", env!("CARGO_CRATE_NAME"), "=debug")
+                } else {
+                    "info"
+                };
+                tracing_subscriber::EnvFilter::new(directives)
             }),
         )
         .with_timer(tracing_subscriber::fmt::time::ChronoLocal::new(
@@ -47,8 +51,7 @@ fn init_logging() {
     let file = log_path().and_then(|path| {
         std::fs::OpenOptions::new()
             .create(true)
-            .write(true)
-            .truncate(true)
+            .append(true)
             .open(path)
             .ok()
     });
@@ -73,7 +76,7 @@ async fn run_native() {
                 let _ = axum::serve(listener, hls::create_router()).await;
             });
         }
-        Err(_) => tracing::debug!("hls 포트 사용중 — 기존 인스턴스 재사용"),
+        Err(_) => tracing::debug!("hls port busy — reuse existing instance"),
     }
 
     plugout::run_native().await;
