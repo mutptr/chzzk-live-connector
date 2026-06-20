@@ -9,13 +9,13 @@ use http::{HeaderValue, Method, header};
 use reqwest::StatusCode;
 
 #[derive(Clone)]
-pub struct Crypto {
+pub struct XorCodec {
     key: String,
 }
 
-impl Crypto {
+impl XorCodec {
     pub fn new(key: impl Into<String>) -> Self {
-        Crypto { key: key.into() }
+        XorCodec { key: key.into() }
     }
 
     fn xor_bytes(&self, data: &[u8]) -> Vec<u8> {
@@ -26,23 +26,23 @@ impl Crypto {
             .collect()
     }
 
-    fn encrypt(&self, data: &[u8]) -> String {
-        let encrypted_bytes = self.xor_bytes(data);
-        general_purpose::STANDARD.encode(encrypted_bytes)
+    fn encode(&self, data: &[u8]) -> String {
+        let encoded_bytes = self.xor_bytes(data);
+        general_purpose::STANDARD.encode(encoded_bytes)
     }
 
-    fn decrypt(&self, data: &[u8]) -> Result<Vec<u8>, base64::DecodeError> {
+    fn decode(&self, data: &[u8]) -> Result<Vec<u8>, base64::DecodeError> {
         let decoded = general_purpose::STANDARD.decode(data)?;
         Ok(self.xor_bytes(&decoded))
     }
 }
 
-pub async fn crypto_middleware(
+pub async fn codec_middleware(
     State(key): State<String>,
     request: Request,
     next: Next,
 ) -> Result<Response, StatusCode> {
-    let crypto = Crypto::new(key);
+    let codec = XorCodec::new(key);
 
     let (mut parts, body) = request.into_parts();
     let bytes = to_bytes(body, crate::config::MAX_BODY_BYTES)
@@ -50,13 +50,13 @@ pub async fn crypto_middleware(
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let (parts, request_body) = if parts.method == Method::POST {
-        match crypto.decrypt(&bytes) {
-            Ok(decrypted) => {
+        match codec.decode(&bytes) {
+            Ok(decoded) => {
                 parts.headers.insert(
                     header::CONTENT_TYPE,
                     HeaderValue::from_static("application/json; charset=utf-8"),
                 );
-                (parts, Body::from(decrypted))
+                (parts, Body::from(decoded))
             }
             Err(_) => return Err(StatusCode::BAD_REQUEST),
         }
@@ -71,7 +71,7 @@ pub async fn crypto_middleware(
     let bytes = to_bytes(body, crate::config::MAX_BODY_BYTES)
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
-    let encrypted_body = crypto.encrypt(&bytes);
+    let encoded_body = codec.encode(&bytes);
 
-    Ok(Response::from_parts(parts, Body::from(encrypted_body)))
+    Ok(Response::from_parts(parts, Body::from(encoded_body)))
 }

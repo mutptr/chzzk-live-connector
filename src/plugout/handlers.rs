@@ -3,7 +3,7 @@ use http::{HeaderName, Method, StatusCode};
 use tower_http::cors::{self, CorsLayer};
 
 use super::{
-    crypto::crypto_middleware,
+    codec::codec_middleware,
     models::{RequestBody, ResponseBody, ResponseParam},
     session::SessionManager,
 };
@@ -45,7 +45,7 @@ pub fn create_router(key: impl Into<String>) -> Router {
         )
         .layer(middleware::from_fn_with_state(
             key.into(),
-            crypto_middleware,
+            codec_middleware,
         ))
         .with_state(PlugoutState::new())
 }

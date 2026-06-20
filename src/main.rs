@@ -1,6 +1,6 @@
 use tokio::net::TcpListener;
 
-use config::{ENCRYPT_KEY, HLS_HOST, HLS_PORT, PLUGOUT_ADDRESS};
+use config::{HLS_HOST, HLS_PORT, PLUGOUT_ADDRESS, XOR_KEY};
 
 mod config;
 mod hls;
@@ -24,7 +24,7 @@ async fn main() -> anyhow::Result<()> {
     let hls_listener = TcpListener::bind(format!("{HLS_HOST}:{HLS_PORT}")).await?;
 
     tokio::try_join!(
-        axum::serve(plugout_listener, plugout::create_router(ENCRYPT_KEY)),
+        axum::serve(plugout_listener, plugout::create_router(XOR_KEY)),
         axum::serve(hls_listener, hls::create_router()),
     )?;
 

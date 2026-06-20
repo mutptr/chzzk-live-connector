@@ -1,4 +1,4 @@
-mod crypto;
+mod codec;
 mod handlers;
 mod models;
 mod native;
