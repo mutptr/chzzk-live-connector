@@ -1,6 +1,6 @@
 use tokio::net::TcpListener;
 
-use config::{HLS_HOST, HLS_PORT, PLUGOUT_ADDRESS, XOR_KEY};
+use config::{HLS_ADDRESS, PLUGOUT_ADDRESS, XOR_KEY};
 
 mod config;
 mod hls;
@@ -18,10 +18,10 @@ async fn main() -> anyhow::Result<()> {
     }
 
     tracing::info!("plugout: {PLUGOUT_ADDRESS}");
-    tracing::info!("hls: {HLS_HOST}:{HLS_PORT}");
+    tracing::info!("hls: {HLS_ADDRESS}");
 
     let plugout_listener = TcpListener::bind(PLUGOUT_ADDRESS).await?;
-    let hls_listener = TcpListener::bind(format!("{HLS_HOST}:{HLS_PORT}")).await?;
+    let hls_listener = TcpListener::bind(HLS_ADDRESS).await?;
 
     tokio::try_join!(
         axum::serve(plugout_listener, plugout::create_router(XOR_KEY)),
@@ -69,9 +69,9 @@ fn log_path() -> Option<std::path::PathBuf> {
 }
 
 async fn run_native() {
-    match TcpListener::bind(format!("{HLS_HOST}:{HLS_PORT}")).await {
+    match TcpListener::bind(HLS_ADDRESS).await {
         Ok(listener) => {
-            tracing::info!("hls: {HLS_HOST}:{HLS_PORT}");
+            tracing::info!("hls: {HLS_ADDRESS}");
             tokio::spawn(async move {
                 let _ = axum::serve(listener, hls::create_router()).await;
             });

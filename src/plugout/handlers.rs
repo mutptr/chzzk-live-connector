@@ -144,11 +144,15 @@ async fn msg_handler(
 }
 
 pub(crate) fn process_message(msg: &str) -> Option<ResponseParam> {
+    let hls_port;
     let (cmd, rslt) = match msg {
         "isInstall" => ("isInstall", "true"),
         "launchNative" => ("launchNative", "true"),
         "getLiveConnectorStatus" => ("getLiveConnectorStatus", "2"),
-        "getHlsPort" => ("getHlsPort", crate::config::HLS_PORT),
+        "getHlsPort" => {
+            hls_port = crate::config::HLS_ADDRESS.port().to_string();
+            ("getHlsPort", hls_port.as_str())
+        }
         _ => {
             tracing::warn!("unknown message: {}", msg);
             return None;
