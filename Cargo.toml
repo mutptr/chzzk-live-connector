@@ -1,3 +1,6 @@
+[workspace]
+members = ["setup"]
+
 [package]
 name = "chzzk-live-connector"
 version = "0.1.0"
