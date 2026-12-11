@@ -18,3 +18,7 @@ cargo build --release
 Chrome, Edge, Whale은 native messaging으로, Firefox는 로컬 서버(36528, 17080 포트)로 연결됩니다.
 
 자동 실행은 아직 없어서 재부팅 후에는 setup을 한 번 열어야 합니다. 기존 NLiveConnector가 실행 중이면 포트가 겹쳐서 동작하지 않으니 먼저 종료해 주세요.
+
+## 라이선스
+
+[MIT](LICENSE)
