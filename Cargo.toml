@@ -1,5 +1,6 @@
 [workspace]
 members = ["setup"]
+default-members = [".", "setup"]
 
 [package]
 name = "chzzk-live-connector"
